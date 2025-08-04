@@ -1,6 +1,7 @@
 import numpy as np
 
 from config import config
+from data_preparation import prepare_data_for_eegnet
 from preprocessing import load_dataset_for_subjects
 from src.utils import set_random_seeds
 
@@ -24,3 +25,14 @@ if X_train.size > 0 and X_val.size > 0:
     print(f" Validation labels shape: {y_val.shape} (Left: {np.sum(y_val == 0)}, Right: {np.sum(y_val == 1)})\")")
 else:
     print("\n❌ Critical error: No training or validation data was loaded. Please check paths and subject IDs.")
+
+
+
+# --- Data Preparation Pipeline ---
+print("\n--- Preparing Data for EEGNet ---")
+X_train_final, y_train_final, X_val_final, y_val_final, scaler = prepare_data_for_eegnet(
+    X_train, y_train, X_val, y_val, augment=False # Augmentation is often better done on-the-fly or as a Keras layer
+)
+print("✅ Data preparation complete!")
+print(f" Final Training Shape: {X_train_final.shape}")
+print(f" Final Validation Shape: {X_val_final.shape}")
