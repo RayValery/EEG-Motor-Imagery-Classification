@@ -8,7 +8,10 @@ import tensorflow as tf
 from IPython.display import Image, display
 from plotly.subplots import make_subplots
 
-def visualize_model_architecture(model_path="best_eegnet_model.keras",
+from config import config
+
+
+def visualize_model_architecture(model_path=config.BEST_MODEL_PATH,
                                  output_image_file="eegnet_model_visualization.png"):
     """
     Loads a saved EEGNet model and generates its architecture plot.

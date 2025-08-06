@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import mne
@@ -50,6 +52,12 @@ class Config:
     F2 = 16 # Number of pointwise filters
     KERNEL_LENGTH = 64 # Length of the temporal convolution kernel
     DROPOUT_RATE = 0.5 # Dropout rate for regularization
+
+    # Model saving configuration
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    MODEL_DIR = BASE_DIR / "models"
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    BEST_MODEL_PATH = MODEL_DIR / "best_eegnet_model.keras"
 
     # Training Parameters
     BATCH_SIZE = 16 # Smaller batch size for better generalization on EEG data

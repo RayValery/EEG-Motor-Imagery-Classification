@@ -51,7 +51,7 @@ def main():
 
 
     # --- Visualize model architecture---
-    visualize_model_architecture("best_eegnet_model.keras")
+    visualize_model_architecture(config.BEST_MODEL_PATH)
 
 
     # --- Evaluation ---
@@ -60,7 +60,7 @@ def main():
 
     # --- Final test evaluation ---
     print("\n--- Loading Best Saved Model for Test ---")
-    best_model = models.load_model("best_eegnet_model.keras")
+    best_model = models.load_model(config.BEST_MODEL_PATH)
     evaluate_on_test_set(best_model, scaler)
 
 

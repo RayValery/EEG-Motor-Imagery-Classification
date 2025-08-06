@@ -54,7 +54,7 @@ def plot_confusion_matrix(y_true, y_pred):
     fig.show()
 
 
-def evaluate_model(history, X_val_final, y_val_final, model_path="best_eegnet_model.keras"):
+def evaluate_model(history, X_val_final, y_val_final, model_path=config.BEST_MODEL_PATH):
     """
     Evaluate trained model on validation set and visualize results.
 

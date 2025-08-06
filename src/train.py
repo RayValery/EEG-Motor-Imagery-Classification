@@ -50,7 +50,7 @@ def train_model(X_train_final, y_train_final, X_val_final, y_val_final):
             verbose=1
         ),
         callbacks.ModelCheckpoint(
-            'best_eegnet_model.keras',
+            filepath=str(config.BEST_MODEL_PATH),
             monitor='val_accuracy',
             save_best_only=True,
             verbose=1,
