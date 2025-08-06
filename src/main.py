@@ -44,5 +44,5 @@ print(f" Final Validation Shape: {X_val_final.shape}")
 # --- Train model ---
 model, history = train_model(X_train_final, y_train_final, X_val_final, y_val_final)
 
-# Оцінка
+# --- Evaluation ---
 report = evaluate_model(history, X_val_final, y_val_final)
