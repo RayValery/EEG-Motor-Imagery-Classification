@@ -9,6 +9,7 @@ from preprocessing import load_dataset_for_subjects
 from src.utils import set_random_seeds
 from test import evaluate_on_test_set
 from train import train_model
+from visualize_model import visualize_model_architecture
 
 
 def main():
@@ -47,6 +48,10 @@ def main():
 
     # --- Train model ---
     model, history = train_model(X_train_final, y_train_final, X_val_final, y_val_final)
+
+
+    # --- Visualize model architecture---
+    visualize_model_architecture("best_eegnet_model.keras")
 
 
     # --- Evaluation ---

@@ -5,6 +5,8 @@ from sklearn.metrics import classification_report, confusion_matrix
 import plotly.figure_factory as ff
 from src.preprocessing import load_dataset_for_subjects
 from src.config import config
+from visualize_model import visualize_test_predictions_grid
+
 
 def evaluate_on_test_set(best_model, scaler):
     print("\n--- Testing on Final Hold-Out Test Set ---")
@@ -49,5 +51,14 @@ def evaluate_on_test_set(best_model, scaler):
                           xaxis_title="Predicted Label", yaxis_title="True Label",
                           template=config.PLOTLY_TEMPLATE)
         fig.show()
+
+        visualize_test_predictions_grid(
+            X_test_final,
+            y_true_test_classes,
+            y_pred_test_classes,
+            config,
+            trials_per_row=4,
+            rows_to_show=4
+        )
     else:
         print("\n❌ Critical error: Could not load test data. Skipping final evaluation.")
