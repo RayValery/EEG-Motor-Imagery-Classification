@@ -3,6 +3,7 @@ from tensorflow.keras import optimizers
 
 from config import config
 from data_preparation import prepare_data_for_eegnet
+from evaluate import evaluate_model
 from preprocessing import load_dataset_for_subjects
 from src.utils import set_random_seeds
 from train import train_model
@@ -42,3 +43,6 @@ print(f" Final Validation Shape: {X_val_final.shape}")
 
 # --- Train model ---
 model, history = train_model(X_train_final, y_train_final, X_val_final, y_val_final)
+
+# Оцінка
+report = evaluate_model(history, X_val_final, y_val_final)
