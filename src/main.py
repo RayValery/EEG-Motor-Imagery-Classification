@@ -1,7 +1,9 @@
 import numpy as np
+from tensorflow.keras import optimizers
 
 from config import config
 from data_preparation import prepare_data_for_eegnet
+from models import EEGNet
 from preprocessing import load_dataset_for_subjects
 from src.utils import set_random_seeds
 
@@ -36,3 +38,23 @@ X_train_final, y_train_final, X_val_final, y_val_final, scaler = prepare_data_fo
 print("✅ Data preparation complete!")
 print(f" Final Training Shape: {X_train_final.shape}")
 print(f" Final Validation Shape: {X_val_final.shape}")
+
+
+# Instantiate the model
+input_shape = X_train_final.shape[1:]  # (Chans, Samples, 1)
+model = EEGNet(
+    nb_classes=config.N_CLASSES,
+    Chans=input_shape[0],
+    Samples=input_shape[1],
+    dropoutRate=config.DROPOUT_RATE,
+    kernLength=config.KERNEL_LENGTH,
+    F1=config.F1, D=config.D, F2=config.F2
+)
+
+# Compile the model
+optimizer = optimizers.Adam(learning_rate=config.LEARNING_RATE)
+model.compile(loss='categorical_crossentropy', optimizer=optimizer, metrics=['accuracy'])
+
+# Summary
+print("📄 EEGNet Model Summary:")
+model.summary()
