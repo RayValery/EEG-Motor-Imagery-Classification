@@ -26,7 +26,8 @@ class Config:
     RANDOM_SEED = 42 # Call set_random_seeds() from utils.py
 
     # Data Configuration
-    BASE_PATH = 'data/Physio-Net/MNE-eegbci-data/files/eegmmidb/1.0.0'
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    BASE_PATH = BASE_DIR / 'data' / 'Physio-Net' / 'MNE-eegbci-data' / 'files' / 'eegmmidb' / '1.0.0'
     SAMPLING_RATE = 160 # Hz
     N_CHANNELS = 64 # Number of EEG channels
     N_CLASSES = 2 # Left vs. Right hand imagery
@@ -54,7 +55,6 @@ class Config:
     DROPOUT_RATE = 0.5 # Dropout rate for regularization
 
     # Model saving configuration
-    BASE_DIR = Path(__file__).resolve().parent.parent
     MODEL_DIR = BASE_DIR / "models"
     os.makedirs(MODEL_DIR, exist_ok=True)
     BEST_MODEL_PATH = MODEL_DIR / "best_eegnet_model.keras"
