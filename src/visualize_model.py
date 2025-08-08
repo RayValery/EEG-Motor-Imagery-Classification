@@ -7,6 +7,7 @@ import numpy as np
 import tensorflow as tf
 from IPython.display import Image, display
 from plotly.subplots import make_subplots
+import plotly.graph_objects as go
 
 from config import config
 

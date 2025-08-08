@@ -43,22 +43,23 @@ def evaluate_on_test_set(best_model, scaler):
         # Confusion Matrix
         """Visualizes the confusion matrix for the test set using Plotly."""
         cm = confusion_matrix(y_true_test_classes, y_pred_test_classes)
-        fig = ff.create_annotated_heatmap(z=cm,
-                                          x=['Left Hand', 'Right Hand'],
-                                          y=['Left Hand', 'Right Hand'],
-                                          colorscale='Greens')
-        fig.update_layout(title_text="Confusion Matrix (Final Test Set)",
-                          xaxis_title="Predicted Label", yaxis_title="True Label",
-                          template=config.PLOTLY_TEMPLATE)
-        fig.show()
-
-        visualize_test_predictions_grid(
-            X_test_final,
-            y_true_test_classes,
-            y_pred_test_classes,
-            config,
-            trials_per_row=4,
-            rows_to_show=4
-        )
+        print(cm)
+        # fig = ff.create_annotated_heatmap(z=cm,
+        #                                   x=['Left Hand', 'Right Hand'],
+        #                                   y=['Left Hand', 'Right Hand'],
+        #                                   colorscale='Greens')
+        # fig.update_layout(title_text="Confusion Matrix (Final Test Set)",
+        #                   xaxis_title="Predicted Label", yaxis_title="True Label",
+        #                   template=config.PLOTLY_TEMPLATE)
+        # fig.show()
+        #
+        # visualize_test_predictions_grid(
+        #     X_test_final,
+        #     y_true_test_classes,
+        #     y_pred_test_classes,
+        #     config,
+        #     trials_per_row=4,
+        #     rows_to_show=4
+        # )
     else:
         print("\n❌ Critical error: Could not load test data. Skipping final evaluation.")

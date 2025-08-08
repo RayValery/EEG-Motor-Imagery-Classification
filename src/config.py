@@ -1,22 +1,9 @@
 import os
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-import mne
-from scipy import signal
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
-import tensorflow as tf
 from tensorflow.keras import layers, models, optimizers, callbacks
 from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.constraints import max_norm
-
-# Plotly imports for enhanced visualization
-import plotly.graph_objects as go
-import plotly.figure_factory as ff
-from plotly.subplots import make_subplots
 
 
 class Config:
@@ -58,6 +45,7 @@ class Config:
     MODEL_DIR = BASE_DIR / "models"
     os.makedirs(MODEL_DIR, exist_ok=True)
     BEST_MODEL_PATH = MODEL_DIR / "best_eegnet_model.keras"
+    SCALER_PATH = MODEL_DIR / "scaler.pkl"
 
     # Training Parameters
     BATCH_SIZE = 16 # Smaller batch size for better generalization on EEG data

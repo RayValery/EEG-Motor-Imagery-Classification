@@ -66,8 +66,8 @@ def evaluate_model(history, X_val_final, y_val_final, model_path=config.BEST_MOD
     Returns:
         classification report as string
     """
-    print("\n--- Training History Visualization ---")
-    plot_training_history(history)
+    # print("\n--- Training History Visualization ---")
+    # plot_training_history(history)
 
     print("\n--- Evaluating Performance on Validation Set ---")
     best_model = models.load_model(model_path)
@@ -83,7 +83,7 @@ def evaluate_model(history, X_val_final, y_val_final, model_path=config.BEST_MOD
                                          target_names=['Left Hand', 'Right Hand'])
     print(class_report)
 
-    print("\n--- Confusion Matrix Visualization ---")
-    plot_confusion_matrix(y_true_classes, y_pred_classes)
+    # print("\n--- Confusion Matrix Visualization ---")
+    # plot_confusion_matrix(y_true_classes, y_pred_classes)
 
     return class_report
