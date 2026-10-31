@@ -1,84 +1,67 @@
+"""Command-line entry point.
+
+    python -m src.main --mode test    # evaluate the saved model on the test subjects
+    python -m src.main --mode train   # preprocess, train from scratch, then evaluate
+
+Both modes write results/metrics.json, results/per_subject.csv,
+results/test_predictions.csv and the figures in results/figures/.
+"""
+import argparse
+import json
+
+from .utils import set_random_seeds  # noqa: I001  (sets TF log level before TF import)
+
 import joblib
-import numpy as np
-from tensorflow.keras import optimizers
 from tensorflow.keras import models
 
-from config import config
-from data_preparation import prepare_data_for_eegnet
-from evaluate import evaluate_model
-from preprocessing import load_dataset_for_subjects
-from src.utils import set_random_seeds
-from test import evaluate_on_test_set
-from train import train_model
-from visualize_model import visualize_model_architecture
+from .config import config
+from .data_preparation import fit_scaler, transform
+from .evaluate import compute_metrics, predict_subjects, print_summary, save_results
+from .preprocessing import load_subjects
+from .train import train_model
+from .visualize import make_all_figures
 
 
-def main(mode="train_and_test"):
-    set_random_seeds(42)
+def train():
+    print("Loading training subjects ...")
+    X_train, y_train, _, _ = load_subjects(config.TRAIN_SUBJECTS)
+    print("Loading validation subjects ...")
+    X_val, y_val, _, _ = load_subjects(config.VALID_SUBJECTS)
 
-    if mode == "train_and_test":
+    scaler = fit_scaler(X_train)  # fitted on training subjects only
+    config.MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    joblib.dump(scaler, config.SCALER_PATH)
 
-        # --- Load Datasets ---
-        # Load training data
-        print("\n--- Loading Training Data ---")
-        X_train, y_train = load_dataset_for_subjects(config.TRAIN_SUBJECTS, config.BASE_PATH)
-
-        # Load validation data
-        print("\n--- Loading Validation Data ---")
-        X_val, y_val = load_dataset_for_subjects(config.VALID_SUBJECTS, config.BASE_PATH)
-
-
-        # --- Data Summary ---
-        if X_train.size > 0 and X_val.size > 0:
-            print("\n📊 Data Loading Summary:")
-            print(f" Training data shape: {X_train.shape}")
-            print(f" Training labels shape: {y_train.shape} (Left: {np.sum(y_train == 0)}, Right: {np.sum(y_train == 1)})\")")
-            print(f" Validation data shape: {X_val.shape}")
-            print(f" Validation labels shape: {y_val.shape} (Left: {np.sum(y_val == 0)}, Right: {np.sum(y_val == 1)})\")")
-        else:
-            print("\n❌ Critical error: No training or validation data was loaded. Please check paths and subject IDs.")
+    X_train, X_val = transform(X_train, scaler), transform(X_val, scaler)
+    train_model(X_train, y_train, X_val, y_val)
 
 
-        # --- Data Preparation Pipeline ---
-        print("\n--- Preparing Data for EEGNet ---")
-        X_train_final, y_train_final, X_val_final, y_val_final, scaler = prepare_data_for_eegnet(
-            X_train, y_train, X_val, y_val, augment=False # Augmentation is often better done on-the-fly or as a Keras layer
-        )
-        print("✅ Data preparation complete!")
-        print(f" Final Training Shape: {X_train_final.shape}")
-        print(f" Final Validation Shape: {X_val_final.shape}")
+def test():
+    model = models.load_model(config.BEST_MODEL_PATH)
+    scaler = joblib.load(config.SCALER_PATH)
+    history = None
+    if config.HISTORY_PATH.exists():
+        history = json.loads(config.HISTORY_PATH.read_text())
 
-        # --- Save Scaler ---
-        joblib.dump(scaler, config.SCALER_PATH)
-        print(f"💾 Saved scaler to: {config.SCALER_PATH}")
+    print("Loading test subjects ...")
+    pred = predict_subjects(model, scaler, config.TEST_SUBJECTS)
+    metrics, rows = compute_metrics(pred, history)
+    save_results(metrics, rows, pred)
+    make_all_figures(metrics, rows, history)
+    print_summary(metrics)
 
-        # --- Train model ---
-        model, history = train_model(X_train_final, y_train_final, X_val_final, y_val_final)
 
-        # --- Visualize model architecture---
-        visualize_model_architecture(config.BEST_MODEL_PATH)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--mode", choices=["train", "test"], default="test")
+    args = parser.parse_args()
 
-        # --- Evaluation ---
-        report = evaluate_model(history, X_val_final, y_val_final)
-
-        # --- Final test evaluation ---
-        print("\n--- Loading Best Saved Model for Test ---")
-        best_model = models.load_model(config.BEST_MODEL_PATH)
-        evaluate_on_test_set(best_model, scaler)
-
-    elif mode == "test":
-        print("\n--- Loading Best Saved Model for Test ---")
-        best_model = models.load_model(config.BEST_MODEL_PATH)
-
-        print("\n--- Fitting scaler on training data (for test normalization) ---")
-        X_train, _ = load_dataset_for_subjects(config.TRAIN_SUBJECTS, config.BASE_PATH)
-        X_train_flat = X_train.reshape(X_train.shape[0], -1)
-        scaler = joblib.load(config.SCALER_PATH)
-        print(f"📥 Loaded saved scaler from: {config.SCALER_PATH}")
-
-        # Evaluation on test set
-        evaluate_on_test_set(best_model, scaler)
+    set_random_seeds(config.RANDOM_SEED)
+    if args.mode == "train":
+        train()
+    test()
 
 
 if __name__ == "__main__":
-    main(mode="train_and_test")
+    main()

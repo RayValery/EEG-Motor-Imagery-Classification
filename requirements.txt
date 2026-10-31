@@ -1,0 +1,11 @@
+# Tested with Python 3.9 and 3.11 (TensorFlow 2.19 supports Python 3.9-3.12).
+tensorflow==2.19.0
+keras==3.10.0
+mne==1.8.0
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.2
+joblib==1.5.1
+matplotlib==3.9.4
+requests==2.32.4
+tqdm==4.67.1

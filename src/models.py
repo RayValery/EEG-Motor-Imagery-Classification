@@ -1,44 +1,34 @@
-from tensorflow.keras import layers, models, optimizers
+"""EEGNet (Lawhern et al., 2018, https://arxiv.org/abs/1611.08024) in Keras."""
+from tensorflow.keras import layers, models
 from tensorflow.keras.constraints import max_norm
 
-"""
-EEGNet Model Definition
-=======================
-This cell defines the EEGNet architecture using the Keras Functional API.
-The architecture is based on the original paper for robust EEG classification.
-Reference: https://arxiv.org/abs/1611.08024
-"""
 
 def EEGNet(nb_classes, Chans=64, Samples=641, dropoutRate=0.5,
            kernLength=64, F1=8, D=2, F2=16, norm_rate=0.25):
-    """ Keras implementation of the EEGNet model."""
+    """Compact CNN for EEG: temporal conv -> depthwise spatial conv -> separable conv."""
+    inputs = layers.Input(shape=(Chans, Samples, 1), name="input_layer")
 
-    input_main = layers.Input(shape=(Chans, Samples, 1), name='input_layer')
+    # Block 1: temporal filters (band-pass-like), then one set of spatial filters per
+    # temporal filter (CSP-like), constrained to unit norm.
+    x = layers.Conv2D(F1, (1, kernLength), padding="same", use_bias=False)(inputs)
+    x = layers.BatchNormalization()(x)
+    x = layers.DepthwiseConv2D((Chans, 1), use_bias=False, depth_multiplier=D,
+                               depthwise_constraint=max_norm(1.0))(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("elu")(x)
+    x = layers.AveragePooling2D((1, 4))(x)
+    x = layers.Dropout(dropoutRate)(x)
 
-    # --- Block 1 ---
-    # Temporal Convolution
-    block1 = layers.Conv2D(F1, (1, kernLength), padding='same', use_bias=False)(input_main)
-    block1 = layers.BatchNormalization()(block1)
+    # Block 2: separable conv mixes the feature maps over time.
+    x = layers.SeparableConv2D(F2, (1, 16), use_bias=False, padding="same")(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("elu")(x)
+    x = layers.AveragePooling2D((1, 8))(x)
+    x = layers.Dropout(dropoutRate)(x)
 
-    # Depthwise Spatial Convolution
-    block1 = layers.DepthwiseConv2D((Chans, 1), use_bias=False, depth_multiplier=D,
-                                     depthwise_constraint=max_norm(1.))(block1)
-    block1 = layers.BatchNormalization()(block1)
-    block1 = layers.Activation('elu')(block1)
-    block1 = layers.AveragePooling2D((1, 4))(block1)
-    block1 = layers.Dropout(dropoutRate)(block1)
+    # Classifier
+    x = layers.Flatten(name="flatten")(x)
+    x = layers.Dense(nb_classes, name="dense", kernel_constraint=max_norm(norm_rate))(x)
+    outputs = layers.Activation("softmax", name="softmax")(x)
 
-    # --- Block 2 ---
-    # Separable Convolution
-    block2 = layers.SeparableConv2D(F2, (1, 16), use_bias=False, padding='same')(block1)
-    block2 = layers.BatchNormalization()(block2)
-    block2 = layers.Activation('elu')(block2)
-    block2 = layers.AveragePooling2D((1, 8))(block2)
-    block2 = layers.Dropout(dropoutRate)(block2)
-
-    # --- Classification Block ---
-    flatten = layers.Flatten(name='flatten')(block2)
-    dense = layers.Dense(nb_classes, name='dense', kernel_constraint=max_norm(norm_rate))(flatten)
-    softmax = layers.Activation('softmax', name='softmax')(dense)
-
-    return models.Model(inputs=input_main, outputs=softmax, name="EEGNet")
+    return models.Model(inputs=inputs, outputs=outputs, name="EEGNet")

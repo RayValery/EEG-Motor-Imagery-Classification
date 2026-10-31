@@ -1,6 +1,9 @@
-import numpy as np
-import tensorflow as tf
+import os
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")  # hide TensorFlow info logs
+
 
 def set_random_seeds(seed: int = 42):
-    np.random.seed(seed)
-    tf.random.set_seed(seed)
+    """Seed Python, NumPy and TensorFlow for repeatable runs."""
+    from tensorflow import keras
+    keras.utils.set_random_seed(seed)

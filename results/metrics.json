@@ -1,0 +1,53 @@
+{
+  "test_subjects": [
+    "S096",
+    "S097",
+    "S098",
+    "S099",
+    "S100",
+    "S101",
+    "S102",
+    "S103",
+    "S104",
+    "S105",
+    "S106",
+    "S107",
+    "S108",
+    "S109"
+  ],
+  "n_subjects": 14,
+  "n_trials": 1233,
+  "accuracy": 0.7097,
+  "accuracy_95ci": [
+    0.6834,
+    0.7349
+  ],
+  "cohen_kappa": 0.4194,
+  "macro_f1": 0.7094,
+  "binomial_p_vs_chance": 1.1641801540197392e-50,
+  "accuracy_execution_runs": 0.712,
+  "accuracy_imagery_runs": 0.7073,
+  "per_subject_accuracy_mean": 0.7095,
+  "per_subject_accuracy_std": 0.1306,
+  "per_subject_accuracy_min": 0.4889,
+  "per_subject_accuracy_max": 0.9556,
+  "subjects_above_chance": 11,
+  "confusion_matrix": [
+    [
+      421,
+      197
+    ],
+    [
+      161,
+      454
+    ]
+  ],
+  "confusion_matrix_labels": [
+    "Left hand",
+    "Right hand"
+  ],
+  "best_epoch": 67,
+  "epochs_trained": 97,
+  "validation_accuracy_best_epoch": 0.7758,
+  "train_accuracy_best_epoch": 0.7451
+}

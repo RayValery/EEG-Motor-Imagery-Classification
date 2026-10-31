@@ -1,52 +1,51 @@
-import os
-import requests
+"""Download the left/right-fist runs of the PhysioNet EEG Motor Movement/Imagery Dataset.
+
+    python download_physionet.py
+
+Fetches runs 3, 7, 11 (executed movement) and 4, 8, 12 (imagined movement) for all
+109 subjects (~1.6 GB) into the folder the pipeline expects (see src/config.py).
+Files that already exist are skipped, so the script can be re-run after an interruption.
+"""
 from pathlib import Path
+
+import requests
 from tqdm import tqdm
 
-# --- Config ---
 BASE_URL = "https://physionet.org/files/eegmmidb/1.0.0"
-LOCAL_DIR = Path("data/Physio-Net/MNE-eegbci-data/files/eegmmidb/1.0.0")
+LOCAL_DIR = (Path(__file__).resolve().parent / "data" / "Physio-Net" / "MNE-eegbci-data"
+             / "files" / "eegmmidb" / "1.0.0")
+SUBJECTS = [f"S{i:03d}" for i in range(1, 110)]
+RUNS = [3, 4, 7, 8, 11, 12]
 
-# Ensure local directory exists
-LOCAL_DIR.mkdir(parents=True, exist_ok=True)
-
-# Subjects 1–109 (S001, S002, ...)
-SUBJECTS = [f"S{str(i).zfill(3)}" for i in range(1, 110)]
-RUNS = [3, 4, 7, 8, 11, 12]  # only motor imagery runs we need
 
 def download_file(url, local_path):
-    """Download a single file with progress bar if not already downloaded."""
     if local_path.exists():
-        print(f"✅ Already exists: {local_path.name}")
         return
-
+    tmp_path = local_path.with_suffix(local_path.suffix + ".part")
     try:
-        response = requests.get(url, stream=True, timeout=60)
-        response.raise_for_status()
-        total_size = int(response.headers.get("content-length", 0))
-        with open(local_path, "wb") as f, tqdm(
-            desc=local_path.name, total=total_size, unit="B", unit_scale=True
-        ) as pbar:
-            for chunk in response.iter_content(1024):
-                if chunk:
+        with requests.get(url, stream=True, timeout=60) as response:
+            response.raise_for_status()
+            total = int(response.headers.get("content-length", 0))
+            with open(tmp_path, "wb") as f, tqdm(desc=local_path.name, total=total,
+                                                 unit="B", unit_scale=True, leave=False) as bar:
+                for chunk in response.iter_content(1 << 16):
                     f.write(chunk)
-                    pbar.update(len(chunk))
-        print(f"💾 Saved: {local_path}")
-    except Exception as e:
-        print(f"❌ Failed to download {url}: {e}")
+                    bar.update(len(chunk))
+        tmp_path.rename(local_path)
+    except Exception as e:  # keep going; a re-run picks up what failed
+        tmp_path.unlink(missing_ok=True)
+        print(f"Failed to download {url}: {e}")
+
 
 def main():
-    for subj in SUBJECTS:
+    for subj in tqdm(SUBJECTS, desc="subjects"):
         subj_dir = LOCAL_DIR / subj
-        subj_dir.mkdir(exist_ok=True)
-
+        subj_dir.mkdir(parents=True, exist_ok=True)
         for run in RUNS:
-            run_str = f"R{str(run).zfill(2)}"
-            for ext in ["edf", "edf.event"]:
-                filename = f"{subj}{run_str}.{ext}"
-                url = f"{BASE_URL}/{subj}/{filename}"
-                local_path = subj_dir / filename
-                download_file(url, local_path)
+            filename = f"{subj}R{run:02d}.edf"
+            download_file(f"{BASE_URL}/{subj}/{filename}", subj_dir / filename)
+    print(f"Done. Data in {LOCAL_DIR}")
+
 
 if __name__ == "__main__":
     main()
