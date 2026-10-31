@@ -1,9 +1,9 @@
 """Download the left/right-fist runs of the PhysioNet EEG Motor Movement/Imagery Dataset.
 
-    python download_physionet.py
+    python scripts/download_data.py
 
 Fetches runs 3, 7, 11 (executed movement) and 4, 8, 12 (imagined movement) for all
-109 subjects (~1.6 GB) into the folder the pipeline expects (see src/config.py).
+109 subjects (~1.6 GB) into the folder the pipeline expects (see src/eeg_mi/config.py).
 Files that already exist are skipped, so the script can be re-run after an interruption.
 """
 from pathlib import Path
@@ -12,7 +12,7 @@ import requests
 from tqdm import tqdm
 
 BASE_URL = "https://physionet.org/files/eegmmidb/1.0.0"
-LOCAL_DIR = (Path(__file__).resolve().parent / "data" / "Physio-Net" / "MNE-eegbci-data"
+LOCAL_DIR = (Path(__file__).resolve().parents[1] / "data" / "Physio-Net" / "MNE-eegbci-data"
              / "files" / "eegmmidb" / "1.0.0")
 SUBJECTS = [f"S{i:03d}" for i in range(1, 110)]
 RUNS = [3, 4, 7, 8, 11, 12]

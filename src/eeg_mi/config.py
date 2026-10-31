@@ -9,7 +9,7 @@ class Config:
     RANDOM_SEED = 42
 
     # ------------------------------------------------------------------ paths
-    BASE_DIR = Path(__file__).resolve().parent.parent
+    BASE_DIR = Path(__file__).resolve().parents[2]
     # Override with the EEG_DATA_DIR environment variable if the data lives elsewhere.
     DATA_DIR = Path(os.environ.get(
         "EEG_DATA_DIR",
@@ -17,7 +17,7 @@ class Config:
     ))
     MODEL_DIR = BASE_DIR / "models"
     RESULTS_DIR = BASE_DIR / "results"
-    FIGURES_DIR = RESULTS_DIR / "figures"
+    FIGURES_DIR = BASE_DIR / "figures"
     BEST_MODEL_PATH = MODEL_DIR / "best_eegnet_model.keras"
     SCALER_PATH = MODEL_DIR / "scaler.pkl"
     HISTORY_PATH = MODEL_DIR / "training_history.json"

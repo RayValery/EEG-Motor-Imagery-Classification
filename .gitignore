@@ -1,5 +1,6 @@
-# Data (download with `python download_physionet.py`)
-data/
+# Data (download with `python scripts/download_data.py`); keep the description
+data/*
+!data/README.md
 
 # Environments
 .venv/
@@ -9,6 +10,8 @@ env/
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
 .ipynb_checkpoints/
 
 # IDE / OS
